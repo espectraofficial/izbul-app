@@ -1,12 +1,18 @@
 import importlib
 import json
 import sys
+from pathlib import Path
 
 
 def reload_storage(monkeypatch, tmp_path, platform="linux", appdata=None):
 
     monkeypatch.setattr(sys, "platform", platform)
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(
+        Path,
+        "home",
+        classmethod(lambda cls: tmp_path)
+    )
 
     if appdata is None:
 
