@@ -36,6 +36,7 @@ class JobApp(HomeViewMixin, SettingsMixin, SearchMixin, FiltersMixin, Presentati
     def __init__(self):
 
         super().__init__()
+        self.withdraw()
 
         # =========================
         # WINDOW
@@ -65,19 +66,15 @@ class JobApp(HomeViewMixin, SettingsMixin, SearchMixin, FiltersMixin, Presentati
         ctk.set_window_scaling(window_scaling)
         ctk.set_widget_scaling(widget_scaling)
 
-        self.geometry(
+        self.initial_window_geometry = (
             f"{window_layout.width}x{window_layout.height}"
             f"+{window_layout.x}+{window_layout.y}"
         )
+        self.geometry(self.initial_window_geometry)
 
         self.minsize(
             window_layout.min_width,
             window_layout.min_height
-        )
-
-        self.after(
-            100,
-            self.force_focus
         )
 
         self.bind_all(
@@ -1006,21 +1003,37 @@ class JobApp(HomeViewMixin, SettingsMixin, SearchMixin, FiltersMixin, Presentati
 
         self.show_welcome_screen()
 
-        self.after(
-            800,
-            self.show_install_cleanup_prompt
-        )
+        self.after(200, self.show_initial_window)
 
+        startup_delay = 1600 if sys.platform == "win32" else 800
+        self.after(startup_delay, self.show_install_cleanup_prompt)
+
+        update_check_delay = 2000 if sys.platform == "win32" else 1200
         self.after(
-            1200,
-            lambda:
-            self.check_for_updates(silent=True)
+            update_check_delay,
+            lambda: self.check_for_updates(silent=True)
         )
 
     # =========================
     # BACK
     # =========================
 
+    def show_initial_window(self):
+        if sys.platform == "win32":
+            self.attributes("-alpha", 0.0)
+
+        self.geometry(self.initial_window_geometry)
+        self.update_idletasks()
+        self.deiconify()
+
+        if sys.platform == "win32":
+            self.after(1000, self.finish_initial_window_show)
+        else:
+            self.after(100, self.force_focus)
+
+    def finish_initial_window_show(self):
+        self.attributes("-alpha", 1.0)
+        self.force_focus()
 
 
 
