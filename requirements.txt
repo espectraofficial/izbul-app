@@ -1,5 +1,5 @@
 customtkinter==5.2.2
 requests==2.33.0
 Pillow==12.2.0
-pyinstaller==6.19.0
+pyinstaller==6.22.3
 cryptography==49.0.0

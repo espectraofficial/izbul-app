@@ -12,8 +12,10 @@ $env:PYINSTALLER_CONFIG_DIR = "$PWD\build\pyinstaller-cache"
 $IconPath = "$PWD\icon.ico"
 
 py -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+& .\venv\Scripts\python.exe -m pip install -r requirements.txt
+if ($LASTEXITCODE -ne 0) {
+  throw "Python dependency installation failed with exit code $LASTEXITCODE."
+}
 
 if (Test-Path build) { Remove-Item build -Recurse -Force }
 if (Test-Path dist) { Remove-Item dist -Recurse -Force }
@@ -21,7 +23,7 @@ if (Test-Path release\windows) { Remove-Item release\windows -Recurse -Force }
 New-Item -ItemType Directory -Force -Path build\spec | Out-Null
 New-Item -ItemType Directory -Force -Path $env:PYINSTALLER_CONFIG_DIR | Out-Null
 
-pyinstaller `
+& .\venv\Scripts\python.exe -m PyInstaller `
   --noconfirm `
   --clean `
   --windowed `
