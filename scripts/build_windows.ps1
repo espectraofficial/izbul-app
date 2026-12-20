@@ -11,7 +11,7 @@ if ($AppVersion -notmatch '^\d+\.\d+\.\d+$') {
 $env:PYINSTALLER_CONFIG_DIR = "$PWD\build\pyinstaller-cache"
 $IconPath = "$PWD\icon.ico"
 
-py -m venv venv
+python -m venv venv
 & .\venv\Scripts\python.exe -m pip install -r requirements.txt
 if ($LASTEXITCODE -ne 0) {
   throw "Python dependency installation failed with exit code $LASTEXITCODE."
