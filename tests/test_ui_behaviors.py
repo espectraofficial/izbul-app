@@ -211,6 +211,10 @@ class FilterHarness(FavoritesMixin):
         self.favorite_jobs_by_url = {}
         self.hidden_job_urls = set()
         self.last_search_report = {}
+        self.source_progress = {
+            "kariyer": {"status": "Tamamlandı", "count": 0},
+            "jooble": {"status": "Tamamlandı", "count": 0},
+        }
         self.search_summary_message = ""
         self.current_page = 4
         self.display_calls = []
@@ -242,6 +246,9 @@ class FilterHarness(FavoritesMixin):
 
     def display_jobs(self, scroll_to_top=False):
         self.display_calls.append(scroll_to_top)
+
+    def render_source_progress(self):
+        return None
 
 
 def test_opening_favorites_resets_filters_and_shows_every_favorite():
@@ -321,6 +328,34 @@ def test_combined_filters_hide_irrelevant_and_hidden_results():
     assert app.filtered_jobs == [matching]
     assert app.current_page == 1
     assert app.display_calls == [True]
+
+
+def test_source_progress_distinguishes_fetched_and_visible_results():
+    app = FilterHarness()
+    app.source_progress["eleman"] = {
+        "status": "Tamamlandı",
+        "count": 15,
+    }
+    app.all_jobs = [
+        make_job(
+            f"https://example.test/eleman/{index}",
+            "İnsan Kaynakları Uzmanı",
+            location="İstanbul" if index < 3 else "Ankara",
+        )
+        for index in range(15)
+    ]
+    for job in app.all_jobs:
+        job.site = "Eleman.net"
+    app.city_entry.value = "İstanbul"
+
+    app.apply_filters()
+
+    assert len(app.filtered_jobs) == 3
+    assert app.source_progress["eleman"] == {
+        "status": "Tamamlandı",
+        "count": 15,
+        "visible_count": 3,
+    }
 
 
 def test_auto_filter_only_runs_on_results_and_favorites_views():

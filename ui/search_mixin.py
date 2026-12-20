@@ -506,6 +506,7 @@ class SearchMixin:
                 "count",
                 0
             )
+            visible_count = data.get("visible_count")
 
             text = f"{source_labels.get(source, source)}: {status}"
 
@@ -514,7 +515,10 @@ class SearchMixin:
                 "Tamamlandı"
             ]:
 
-                text = f"{text} · {count}"
+                text = f"{text} · {count} bulundu"
+
+                if visible_count is not None:
+                    text += f" · {visible_count} gösteriliyor"
 
             label = ctk.CTkLabel(
                 self.source_progress_frame,

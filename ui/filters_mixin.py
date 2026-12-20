@@ -1,5 +1,5 @@
 from ui.config import APPLICATION_STATUSES
-from utils.search_engine import normalize_text
+from utils.search_engine import SOURCE_KEY_BY_SITE, normalize_text
 
 
 EXPERIENCE_ASC_PRIORITY = {
@@ -368,6 +368,27 @@ class FiltersMixin:
             )
 
         self.filtered_jobs = filtered
+
+        if self.view_mode == "results":
+
+            visible_counts = {
+                source: 0
+                for source in self.source_progress
+            }
+
+            for job in filtered:
+
+                source = SOURCE_KEY_BY_SITE.get(
+                    getattr(job, "site", "")
+                )
+
+                if source in visible_counts:
+                    visible_counts[source] += 1
+
+            for source, count in visible_counts.items():
+                self.source_progress[source]["visible_count"] = count
+
+            self.render_source_progress()
 
         self.current_page = 1
 
